@@ -20,7 +20,7 @@ public class ClientMapTest {
   @RepeatedTest(100)
   void halfMapCorrectDimensions() {
 
-    IMapGenerator map = new ClientMap();
+    IMapGenerator map = new MapGeneratorBaseline();
     PlayerHalfMap halfMap = map.generate("player1");
     int width = map.getWidth();
     int height = map.getHeight();
@@ -33,18 +33,17 @@ public class ClientMapTest {
 
   @RepeatedTest(100)
   void halfMapContainsAtLeastOneCastle() {
-    IMapGenerator map = new ClientMap();
+    IMapGenerator map = new MapGeneratorBaseline();
     PlayerHalfMap halfMap = map.generate("player1");
 
-    boolean castleExists =
-        halfMap.getMapNodes().stream().anyMatch(PlayerHalfMapNode::isFortPresent);
+    boolean castleExists = halfMap.getMapNodes().stream().anyMatch(PlayerHalfMapNode::isFortPresent);
 
     assertTrue(castleExists, "HalfMap must contain at least one castle");
   }
 
   @RepeatedTest(100)
   void halfMapTerrainDistributionIsValid() {
-    IMapGenerator map = new ClientMap();
+    IMapGenerator map = new MapGeneratorBaseline();
     PlayerHalfMap halfMap = map.generate("player1");
     Collection<PlayerHalfMapNode> nodes = halfMap.getMapNodes();
     int total = nodes.size();
@@ -69,7 +68,7 @@ public class ClientMapTest {
 
   @RepeatedTest(100)
   void eachMapBorderHasAtLeast51PercentPassableTiles() {
-    IMapGenerator map = new ClientMap();
+    IMapGenerator map = new MapGeneratorBaseline();
     PlayerHalfMap halfMap = map.generate("player1");
     List<PlayerHalfMapNode> nodes = halfMap.getMapNodes().stream().collect(Collectors.toList());
     int width = map.getWidth();
@@ -106,20 +105,18 @@ public class ClientMapTest {
   @Disabled
   @RepeatedTest(100)
   void extendedBorderRulesAreSatisfied() {
-    IMapGenerator map = new ClientMap();
+    IMapGenerator map = new MapGeneratorBaseline();
     PlayerHalfMap halfMap = map.generate("player1");
     List<PlayerHalfMapNode> nodes = new ArrayList<>(halfMap.getMapNodes());
 
     int width = map.getWidth();
     int height = map.getHeight();
-    List<PlayerHalfMapNode> topBorder =
-        nodes.stream().filter(n -> n.getY() == 0).collect(Collectors.toList());
-    List<PlayerHalfMapNode> bottomBorder =
-        nodes.stream().filter(n -> n.getY() == height - 1).collect(Collectors.toList());
-    List<PlayerHalfMapNode> leftBorder =
-        nodes.stream().filter(n -> n.getX() == 0).collect(Collectors.toList());
-    List<PlayerHalfMapNode> rigthBorder =
-        nodes.stream().filter(n -> n.getX() == width - 1).collect(Collectors.toList());
+    List<PlayerHalfMapNode> topBorder = nodes.stream().filter(n -> n.getY() == 0).collect(Collectors.toList());
+    List<PlayerHalfMapNode> bottomBorder = nodes.stream().filter(n -> n.getY() == height - 1)
+        .collect(Collectors.toList());
+    List<PlayerHalfMapNode> leftBorder = nodes.stream().filter(n -> n.getX() == 0).collect(Collectors.toList());
+    List<PlayerHalfMapNode> rigthBorder = nodes.stream().filter(n -> n.getX() == width - 1)
+        .collect(Collectors.toList());
     assertTrue(borderHasAtLeastPercentAccessible(topBorder, 0.40));
     assertTrue(borderHasAtLeastPercentInaccessible(topBorder, 0.20));
     assertTrue(borderHasAtLeastPercentAccessible(bottomBorder, 0.40));

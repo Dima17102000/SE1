@@ -6,7 +6,7 @@ import logic.GameHelper;
 import logic.IStrategy;
 import logic.StrategyAlwaysClosest;
 import logic.StrategyPlannedTour;
-import map.ClientMap;
+import map.MapGeneratorBaseline;
 import map.IMapGenerator;
 import messagesbase.UniquePlayerIdentifier;
 import messagesbase.messagesfromclient.PlayerHalfMap;
@@ -43,11 +43,11 @@ public class GameSimulator {
     // IStrategy strategy_1 = new StrategyAlwaysClosest();
     IStrategy strategy_1 = new StrategyPlannedTour();
 
-    IMapGenerator mapGenerator_1 = new ClientMap();
+    IMapGenerator mapGenerator_1 = new MapGeneratorBaseline();
     PlayerHalfMap halfMapData_1 = mapGenerator_1.generate(playerId_1);
     engine.registerPlayer(playerId_1, halfMapData_1);
 
-    IMapGenerator mapGenerator_2 = new ClientMap();
+    IMapGenerator mapGenerator_2 = new MapGeneratorBaseline();
     PlayerHalfMap halfMapData_2 = mapGenerator_2.generate(playerId_2);
     engine.registerPlayer(playerId_2, halfMapData_2);
 
@@ -81,11 +81,11 @@ public class GameSimulator {
     IStrategy strategy_2 = new StrategyAlwaysClosest();
     Logger.getLogger(strategy_1.getClass().getName()).setLevel(Level.FINE);
     Logger.getLogger(strategy_2.getClass().getName()).setLevel(Level.OFF);
-    IMapGenerator mapGenerator_1 = new ClientMap();
+    IMapGenerator mapGenerator_1 = new MapGeneratorBaseline();
     PlayerHalfMap halfMapData_1 = mapGenerator_1.generate(playerId_1);
     engine.registerPlayer(playerId_1, halfMapData_1);
 
-    IMapGenerator mapGenerator_2 = new ClientMap();
+    IMapGenerator mapGenerator_2 = new MapGeneratorBaseline();
     PlayerHalfMap halfMapData_2 = mapGenerator_2.generate(playerId_2);
     engine.registerPlayer(playerId_2, halfMapData_2);
 

@@ -5,7 +5,7 @@ import logic.StrategyAlwaysClosest;
 import logic.StrategyManual;
 import logic.StrategyNearestNeighbour;
 import logic.StrategyPlannedTour;
-import map.ClientMap;
+import map.MapGeneratorBaseline;
 import map.IMapGenerator;
 import model.GameSettings;
 import model.StrategyType;
@@ -40,6 +40,6 @@ public class Factory {
   }
 
   public static IMapGenerator buildMapGenerator(GameSettings settings) {
-    return new ClientMap();
+    return new MapGeneratorBaseline();
   }
 }

@@ -5,7 +5,7 @@ import java.util.Set;
 import java.util.logging.Logger;
 import logic.GameHelper;
 import logic.IStrategy;
-import map.ClientMap;
+import map.MapGeneratorBaseline;
 import map.IMapGenerator;
 import messagesbase.UniquePlayerIdentifier;
 import messagesbase.messagesfromclient.PlayerHalfMap;
@@ -46,7 +46,7 @@ public class OfflineNetwork extends AbstractDelayedNetwork implements INetwork {
   public void sendHalfMap(PlayerHalfMap halfMap) {
 
     engine.registerPlayer(playerId.getUniquePlayerID(), halfMap);
-    IMapGenerator mapGenerator_2 = new ClientMap();
+    IMapGenerator mapGenerator_2 = new MapGeneratorBaseline();
     PlayerHalfMap halfMapData_2 = mapGenerator_2.generate(enemyId.getUniquePlayerID());
     engine.registerPlayer(enemyId.getUniquePlayerID(), halfMapData_2);
     enemyhelper = new GameHelper(enemyId);
@@ -63,18 +63,17 @@ public class OfflineNetwork extends AbstractDelayedNetwork implements INetwork {
       return;
     }
 
-    enemyWorker =
-        new Thread(
-            () -> {
-              GameState enemyState = engine.getState(enemyId.getUniquePlayerID());
+    enemyWorker = new Thread(
+        () -> {
+          GameState enemyState = engine.getState(enemyId.getUniquePlayerID());
 
-              enemyhelper.update(enemyState);
+          enemyhelper.update(enemyState);
 
-              PlayerMove enemyMove = enemyStrategy.calculateNextMove(enemyhelper);
+          PlayerMove enemyMove = enemyStrategy.calculateNextMove(enemyhelper);
 
-              engine.applyMove(enemyMove);
-            },
-            "enemyWorker");
+          engine.applyMove(enemyMove);
+        },
+        "enemyWorker");
 
     enemyWorker.start();
   }
@@ -84,14 +83,13 @@ public class OfflineNetwork extends AbstractDelayedNetwork implements INetwork {
     delayForPolling();
 
     if (!mapReady) {
-      PlayerState myPlayer =
-          new PlayerState(
-              "Fake",
-              "Player",
-              playerId.getUniquePlayerID(),
-              EPlayerGameState.MustAct,
-              playerId,
-              false);
+      PlayerState myPlayer = new PlayerState(
+          "Fake",
+          "Player",
+          playerId.getUniquePlayerID(),
+          EPlayerGameState.MustAct,
+          playerId,
+          false);
       return new GameState(Set.of(myPlayer), "ABC");
     }
     return engine.getState(playerId.getUniquePlayerID());

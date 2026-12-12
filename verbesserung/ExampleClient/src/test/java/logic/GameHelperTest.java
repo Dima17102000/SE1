@@ -18,7 +18,7 @@ import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 
 import engine.FakeEngine;
-import map.ClientMap;
+import map.MapGeneratorBaseline;
 import map.IMapGenerator;
 import messagesbase.UniquePlayerIdentifier;
 import messagesbase.messagesfromclient.ETerrain;
@@ -90,8 +90,7 @@ public class GameHelperTest {
 
     PlayerState playerStateMustAct = buildPlayerState(EPlayerGameState.MustAct);
 
-    GameState state1 =
-        new GameState(new FullMap(List.of(position_0_0)), Set.of(playerStateMustAct), "state1");
+    GameState state1 = new GameState(new FullMap(List.of(position_0_0)), Set.of(playerStateMustAct), "state1");
 
     helper.update(state1);
 
@@ -99,13 +98,11 @@ public class GameHelperTest {
 
     PlayerState playerMustWait = buildPlayerState(EPlayerGameState.MustWait);
 
-    GameState state2 =
-        new GameState(new FullMap(List.of(position_1_0)), Set.of(playerMustWait), "state2");
+    GameState state2 = new GameState(new FullMap(List.of(position_1_0)), Set.of(playerMustWait), "state2");
 
     helper.update(state2);
 
-    GameState state3 =
-        new GameState(new FullMap(List.of(position_1_0)), Set.of(playerStateMustAct), "state3");
+    GameState state3 = new GameState(new FullMap(List.of(position_1_0)), Set.of(playerStateMustAct), "state3");
 
     helper.update(state3);
 
@@ -124,25 +121,21 @@ public class GameHelperTest {
     PlayerState playerStateMustAct = buildPlayerState(EPlayerGameState.MustAct);
     PlayerState playerStateMustWait = buildPlayerState(EPlayerGameState.MustWait);
 
-    GameState state1 =
-        new GameState(new FullMap(List.of(position_0_0)), Set.of(playerStateMustAct), "state1");
+    GameState state1 = new GameState(new FullMap(List.of(position_0_0)), Set.of(playerStateMustAct), "state1");
 
     helper.update(state1);
 
     FullMapNode position_1_0 = buildPPos(1, 0);
 
-    GameState state2 =
-        new GameState(new FullMap(List.of(position_1_0)), Set.of(playerStateMustAct), "state2");
+    GameState state2 = new GameState(new FullMap(List.of(position_1_0)), Set.of(playerStateMustAct), "state2");
 
     helper.update(state2);
 
-    GameState state3 =
-        new GameState(new FullMap(List.of(position_1_0)), Set.of(playerStateMustWait), "state3");
+    GameState state3 = new GameState(new FullMap(List.of(position_1_0)), Set.of(playerStateMustWait), "state3");
 
     helper.update(state3);
 
-    GameState state4 =
-        new GameState(new FullMap(List.of(position_1_0)), Set.of(playerStateMustWait), "state4");
+    GameState state4 = new GameState(new FullMap(List.of(position_1_0)), Set.of(playerStateMustWait), "state4");
 
     helper.update(state4);
 
@@ -162,8 +155,7 @@ public class GameHelperTest {
 
     PlayerState playerStateMustAct = buildPlayerState(EPlayerGameState.MustAct);
 
-    GameState state =
-        new GameState(new FullMap(List.of(position_0_0)), Set.of(playerStateMustAct), "state1");
+    GameState state = new GameState(new FullMap(List.of(position_0_0)), Set.of(playerStateMustAct), "state1");
 
     helper.update(state);
     helper.update(state);
@@ -182,11 +174,9 @@ public class GameHelperTest {
 
     PlayerState playerStateMustAct = buildPlayerState(EPlayerGameState.MustAct);
 
-    GameState state1 =
-        new GameState(new FullMap(List.of(position_0_0)), Set.of(playerStateMustAct), "state1");
+    GameState state1 = new GameState(new FullMap(List.of(position_0_0)), Set.of(playerStateMustAct), "state1");
 
-    GameState state2 =
-        new GameState(new FullMap(List.of(position_0_0)), Set.of(playerStateMustAct), "state2");
+    GameState state2 = new GameState(new FullMap(List.of(position_0_0)), Set.of(playerStateMustAct), "state2");
 
     helper.update(state1);
     helper.update(state2);
@@ -204,20 +194,19 @@ public class GameHelperTest {
     String playerId_1 = "player_1";
     String playerId_2 = "player_2";
 
-    List<Supplier<IStrategy>> strategies =
-        List.of(
-            StrategyAlwaysClosest::new,
-            // StrategyNearestNeighbour::new,
-            StrategyPlannedTour::new);
+    List<Supplier<IStrategy>> strategies = List.of(
+        StrategyAlwaysClosest::new,
+        // StrategyNearestNeighbour::new,
+        StrategyPlannedTour::new);
 
     IStrategy strategy_1 = RandomManager.chooseRandom(strategies).get();
     IStrategy strategy_2 = RandomManager.chooseRandom(strategies).get();
 
-    IMapGenerator map_1 = new ClientMap();
+    IMapGenerator map_1 = new MapGeneratorBaseline();
     PlayerHalfMap halfMapData_1 = map_1.generate("player1");
     engine.registerPlayer(playerId_1, halfMapData_1);
 
-    IMapGenerator map_2 = new ClientMap();
+    IMapGenerator map_2 = new MapGeneratorBaseline();
     PlayerHalfMap halfMapData_2 = map_2.generate("player2");
     engine.registerPlayer(playerId_2, halfMapData_2);
 
@@ -351,7 +340,6 @@ public class GameHelperTest {
         pos_2_real.getX() == pos_2_predicted_by_1.x && pos_2_real.getY() == pos_2_predicted_by_1.y);
   }
 
-
   /*
    * TestEnemyPositionTrackCorrectlyUnderMustWait
    *
@@ -436,20 +424,18 @@ public class GameHelperTest {
                   y));
         }
 
-        PlayerState player1 =
-            new PlayerState(
-                "Player", "One", "u1", player1State, new UniquePlayerIdentifier("player_1"), false);
+        PlayerState player1 = new PlayerState(
+            "Player", "One", "u1", player1State, new UniquePlayerIdentifier("player_1"), false);
 
-        PlayerState player2 =
-            new PlayerState(
-                "Player",
-                "Two",
-                "u2",
-                player1State == EPlayerGameState.MustAct
-                    ? EPlayerGameState.MustWait
-                    : EPlayerGameState.MustAct,
-                new UniquePlayerIdentifier("player_2"),
-                false);
+        PlayerState player2 = new PlayerState(
+            "Player",
+            "Two",
+            "u2",
+            player1State == EPlayerGameState.MustAct
+                ? EPlayerGameState.MustWait
+                : EPlayerGameState.MustAct,
+            new UniquePlayerIdentifier("player_2"),
+            false);
 
         return new GameState(new FullMap(nodes), Set.of(player1, player2), stateId);
       }
