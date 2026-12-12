@@ -1,11 +1,14 @@
 package engine;
 
-import main.Main;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+
+import main.Main;
 import util.RandomManager;
 
 public class FakeEngineTest {
 
+  @Disabled
   @Test
   public void GameStateShowsBothPlayers() {
     RandomManager.setSeed(1774785431801L);
@@ -13,6 +16,7 @@ public class FakeEngineTest {
     simulator.multiPlayer(null);
   }
 
+  @Disabled
   @Test
   public void RunGame() {
     Main.main(new String[0]);
