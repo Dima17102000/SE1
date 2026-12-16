@@ -6,6 +6,7 @@ import java.util.logging.Logger;
 import logic.GameHelper;
 import logic.IStrategy;
 import map.MapGeneratorBaseline;
+import map.MapGeneratorTetromino;
 import map.IMapGenerator;
 import messagesbase.UniquePlayerIdentifier;
 import messagesbase.messagesfromclient.PlayerHalfMap;
@@ -22,13 +23,15 @@ public class OfflineNetwork extends AbstractDelayedNetwork implements INetwork {
 
   private UniquePlayerIdentifier enemyId;
   private final IStrategy enemyStrategy;
+  private final IMapGenerator enemyMapGenerator;
   GameHelper enemyhelper;
   private Thread enemyWorker = null;
 
-  public OfflineNetwork(IStrategy enemyStrategy) {
+  public OfflineNetwork(IStrategy enemyStrategy, IMapGenerator enemyMapGenerator) {
 
     this.LOGGER = Logger.getLogger(OfflineNetwork.class.getName());
     this.enemyStrategy = enemyStrategy;
+    this.enemyMapGenerator = enemyMapGenerator;
 
     Logger enemyStrategyLogger = Logger.getLogger(enemyStrategy.getClass().getName());
 
@@ -46,9 +49,8 @@ public class OfflineNetwork extends AbstractDelayedNetwork implements INetwork {
   public void sendHalfMap(PlayerHalfMap halfMap) {
 
     engine.registerPlayer(playerId.getUniquePlayerID(), halfMap);
-    IMapGenerator mapGenerator_2 = new MapGeneratorBaseline();
-    PlayerHalfMap halfMapData_2 = mapGenerator_2.generate(enemyId.getUniquePlayerID());
-    engine.registerPlayer(enemyId.getUniquePlayerID(), halfMapData_2);
+    PlayerHalfMap enemyHalfMap = enemyMapGenerator.generate(enemyId.getUniquePlayerID());
+    engine.registerPlayer(enemyId.getUniquePlayerID(), enemyHalfMap);
     enemyhelper = new GameHelper(enemyId);
     mapReady = true;
   }

@@ -6,8 +6,10 @@ import logic.StrategyManual;
 import logic.StrategyNearestNeighbour;
 import logic.StrategyPlannedTour;
 import map.MapGeneratorBaseline;
+import map.MapGeneratorTetromino;
 import map.IMapGenerator;
 import model.GameSettings;
+import model.MapGeneratorType;
 import model.StrategyType;
 import network.ClientNetwork;
 import network.INetwork;
@@ -23,7 +25,8 @@ public class Factory {
     return switch (settings.getGameMode()) {
       case ONLINE -> new ClientNetwork(settings.getServerURL(), settings.getGameId());
 
-      case OFFLINE -> new OfflineNetwork(buildIStrategy(settings.getEnemyStrategy()));
+      case OFFLINE -> new OfflineNetwork(buildIStrategy(settings.getEnemyStrategy()),
+          buildIMapGenerator(settings.getEnemyMapGenerator()));
     };
   }
 
@@ -39,7 +42,19 @@ public class Factory {
     };
   }
 
-  public static IMapGenerator buildMapGenerator(GameSettings settings) {
-    return new MapGeneratorBaseline();
+  private static IMapGenerator buildIMapGenerator(MapGeneratorType type) {
+    return switch (type) {
+
+      case BASELINE -> new MapGeneratorBaseline();
+
+      case TETROMINO -> new MapGeneratorTetromino(false);
+
+      case TETROMINO_HEURISTIC -> new MapGeneratorTetromino(true);
+    };
   }
+
+  public static IMapGenerator buildMapGenerator(GameSettings settings) {
+    return buildIMapGenerator(settings.getPlayerMapGenerator());
+  }
+
 }

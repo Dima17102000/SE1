@@ -5,6 +5,8 @@ public class GameSettings {
   private EGameMode gameMode;
   private StrategyType playerStrategy;
   private StrategyType enemyStrategy;
+  private MapGeneratorType playerMapGenerator;
+  private MapGeneratorType enemyMapGenerator;
   private ViewType viewType;
   private String serverURL;
   private String gameId;
@@ -16,6 +18,8 @@ public class GameSettings {
       EGameMode gameMode,
       StrategyType playerStrategy,
       StrategyType enemyStrategy,
+      MapGeneratorType playerMapGenerator,
+      MapGeneratorType enenmyMapGenerator,
       String serverURL,
       String gameId,
       int delay,
@@ -25,6 +29,8 @@ public class GameSettings {
     this.gameMode = gameMode;
     this.playerStrategy = playerStrategy;
     this.enemyStrategy = enemyStrategy;
+    this.playerMapGenerator = playerMapGenerator;
+    this.enemyMapGenerator = enenmyMapGenerator;
     this.viewType = viewType;
     this.serverURL = serverURL;
     this.gameId = gameId;
@@ -33,20 +39,23 @@ public class GameSettings {
   }
 
   public static GameSettings getDefaultSettings() {
-    GameSettings defaults =
-        new GameSettings(
-            "Fake1",
-            EGameMode.OFFLINE,
-            // StrategyType.PLANNED_TOUR,
-            // StrategyType.ALWAYS_CLOSEST,
-            // StrategyType.PLANNED_TOUR,
-            StrategyType.NEAREST_NEIGHBOUR,
-            StrategyType.NEAREST_NEIGHBOUR,
-            null,
-            null,
-            100,
-            null,
-            ViewType.SWING);
+    GameSettings defaults = new GameSettings(
+        "Fake1",
+        EGameMode.OFFLINE,
+        StrategyType.PLANNED_TOUR,
+        // StrategyType.ALWAYS_CLOSEST,
+        StrategyType.PLANNED_TOUR,
+        // StrategyType.NEAREST_NEIGHBOUR,
+        // StrategyType.NEAREST_NEIGHBOUR,
+        MapGeneratorType.TETROMINO,
+        MapGeneratorType.TETROMINO_HEURISTIC,
+        null,
+        null,
+        0,
+        // 100,
+        null,
+        // ViewType.SWING
+        ViewType.CONSOLE);
     return defaults;
   }
 
@@ -60,6 +69,14 @@ public class GameSettings {
 
   public StrategyType getEnemyStrategy() {
     return enemyStrategy;
+  }
+
+  public MapGeneratorType getPlayerMapGenerator() {
+    return playerMapGenerator;
+  }
+
+  public MapGeneratorType getEnemyMapGenerator() {
+    return enemyMapGenerator;
   }
 
   public String getServerURL() {

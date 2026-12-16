@@ -7,6 +7,7 @@ import java.util.logging.LogRecord;
 import java.util.logging.Logger;
 import model.EGameMode;
 import model.GameSettings;
+import model.MapGeneratorType;
 import model.Model;
 import model.StrategyType;
 import model.ViewType;
@@ -49,11 +50,10 @@ public class Main {
     Model model = new Model();
     model.setSettings(settings);
 
-    IView view =
-        switch (settings.getViewType()) {
-          case SWING -> new SwingView();
-          case CONSOLE -> new ConsoleView();
-        };
+    IView view = switch (settings.getViewType()) {
+      case SWING -> new SwingView();
+      case CONSOLE -> new ConsoleView();
+    };
 
     GameController controller = new GameController(model, view);
     if (view instanceof SwingView swingView) {
@@ -74,6 +74,8 @@ public class Main {
         "kostarievd00",
         EGameMode.ONLINE,
         StrategyType.PLANNED_TOUR,
+        null,
+        MapGeneratorType.TETROMINO,
         null,
         args[1],
         args[2],
