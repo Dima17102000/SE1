@@ -30,7 +30,7 @@ def parse_logs(log_dir):
             if len(lines) < 2:
                 continue
 
-            winner_line = lines[-2]
+            winner_line = lines[-1]
 
             if "Player 1 WON!" in winner_line:
                 p1_wins += 1

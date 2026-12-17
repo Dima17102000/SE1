@@ -14,6 +14,8 @@ import messagesbase.messagesfromclient.PlayerMove;
 import messagesbase.messagesfromserver.GameState;
 import view.ConsoleView;
 import view.SwingView;
+import map.MapGeneratorTetromino;
+import map.MapGeneratorTetrominoHeuristic;
 
 /*
 TODO:
@@ -30,7 +32,7 @@ public class GameSimulator {
     // singlePlayer(args);
     multiPlayer(args);
 
-    LOGGER.info("Game simulation ended.");
+    // LOGGER.info("Game simulation ended.");
   }
 
   public static void singlePlayer(String[] args) {
@@ -77,51 +79,81 @@ public class GameSimulator {
 
     // IStrategy strategy_1 = new StrategyAlwaysClosest();
     // IStrategy strategy_1 = new StrategyNearestNeighbour();
+    // IStrategy strategy_1 = new StrategyPlannedTour();
+    // IStrategy strategy_2 = new StrategyAlwaysClosest();
+    // ConsoleView view = new ConsoleView();
     IStrategy strategy_1 = new StrategyPlannedTour();
-    IStrategy strategy_2 = new StrategyAlwaysClosest();
-    Logger.getLogger(strategy_1.getClass().getName()).setLevel(Level.FINE);
-    Logger.getLogger(strategy_2.getClass().getName()).setLevel(Level.OFF);
-    IMapGenerator mapGenerator_1 = new MapGeneratorBaseline();
+    IStrategy strategy_2 = new StrategyPlannedTour();
+    // Logger.getLogger(strategy_1.getClass().getName()).setLevel(Level.FINE);
+    // Logger.getLogger(strategy_2.getClass().getName()).setLevel(Level.OFF);
+    Logger.getLogger(StrategyPlannedTour.class.getName()).setLevel(Level.WARNING);
+    // IMapGenerator mapGenerator_1 = new MapGeneratorBaseline();
+    IMapGenerator mapGenerator_1 = new MapGeneratorTetromino();
     PlayerHalfMap halfMapData_1 = mapGenerator_1.generate(playerId_1);
     engine.registerPlayer(playerId_1, halfMapData_1);
 
-    IMapGenerator mapGenerator_2 = new MapGeneratorBaseline();
+    // IMapGenerator mapGenerator_2 = new MapGeneratorBaseline();
+    IMapGenerator mapGenerator_2 = new MapGeneratorTetrominoHeuristic();
     PlayerHalfMap halfMapData_2 = mapGenerator_2.generate(playerId_2);
     engine.registerPlayer(playerId_2, halfMapData_2);
 
     GameHelper helper_1 = new GameHelper(new UniquePlayerIdentifier(playerId_1));
     GameHelper helper_2 = new GameHelper(new UniquePlayerIdentifier(playerId_2));
-    // ConsoleView view = new ConsoleView();
-    SwingView view = new SwingView();
+    ConsoleView view = new ConsoleView();
+    // SwingView view = new SwingView();
 
+    // while (true) {
+    // GameState state_1 = engine.getState(playerId_1);
+    // GameState state_2 = engine.getState(playerId_2);
+
+    // helper_1.update(state_1);
+    // helper_2.update(state_2);
+    // // view.render(helper_1);
+    // // try {
+    // // Thread.sleep(100);
+    // // } catch (InterruptedException e) {
+    // // }
+    // if (engine.isFinished()) {
+    // break;
+    // }
+
+    // PlayerMove move_1 = strategy_1.calculateNextMove(helper_1);
+    // engine.applyMove(move_1);
+    // PlayerMove move_2 = strategy_2.calculateNextMove(helper_2);
+    // engine.applyMove(move_2);
+    // }
     while (true) {
-      GameState state_1 = engine.getState(playerId_1);
-      GameState state_2 = engine.getState(playerId_2);
 
+      GameState state_1 = engine.getState(playerId_1);
       helper_1.update(state_1);
-      helper_2.update(state_2);
+
       view.render(helper_1);
-      try {
-        Thread.sleep(100);
-      } catch (InterruptedException e) {
-      }
+
+      PlayerMove move_1 = strategy_1.calculateNextMove(helper_1);
+      engine.applyMove(move_1);
+
       if (engine.isFinished()) {
         break;
       }
 
-      PlayerMove move_1 = strategy_1.calculateNextMove(helper_1);
-      engine.applyMove(move_1);
+      GameState state_2 = engine.getState(playerId_2);
+      helper_2.update(state_2);
+
       PlayerMove move_2 = strategy_2.calculateNextMove(helper_2);
       engine.applyMove(move_2);
+
+      if (engine.isFinished()) {
+        break;
+      }
     }
 
     if (engine.playerHasWon(playerId_1)) {
       LOGGER.info("Player 1 WON!");
-      view.printGameResult(true);
+      // view.printGameResult(true);
 
     } else if (engine.playerHasWon(playerId_2)) {
       LOGGER.info("Player 2 WON!");
-      view.printGameResult(false);
+      // view.printGameResult(false);
     } else {
       LOGGER.warning("Winner is NULL.");
     }
