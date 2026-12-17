@@ -217,17 +217,18 @@ public class SwingView extends JFrame implements IView {
             fixedSeed = Long.parseLong(fixedSeedField.getText());
           }
 
-          GameSettings settings =
-              new GameSettings(
-                  studentIdField.getText(),
-                  (EGameMode) gameModeBox.getSelectedItem(),
-                  (StrategyType) playerStrategyBox.getSelectedItem(),
-                  (StrategyType) enemyStrategyBox.getSelectedItem(),
-                  serverURLField.getText(),
-                  gameIdField.getText(),
-                  delay,
-                  fixedSeed,
-                  ViewType.SWING);
+          GameSettings settings = new GameSettings(
+              studentIdField.getText(),
+              (EGameMode) gameModeBox.getSelectedItem(),
+              (StrategyType) playerStrategyBox.getSelectedItem(),
+              (StrategyType) enemyStrategyBox.getSelectedItem(),
+              controller.getSettings().getPlayerMapGenerator(),
+              controller.getSettings().getEnemyMapGenerator(),
+              serverURLField.getText(),
+              gameIdField.getText(),
+              delay,
+              fixedSeed,
+              ViewType.SWING);
 
           controller.updateSettings(settings);
 
@@ -317,9 +318,11 @@ public class SwingView extends JFrame implements IView {
 /**
  * GamePanel zeichnet die Karte.
  *
- * <p>Gleicher Aufbau wie GamePanel im Minesweeper.
+ * <p>
+ * Gleicher Aufbau wie GamePanel im Minesweeper.
  *
- * <p>Die Zellengröße wird dynamisch anhand der aktuellen Panelgröße berechnet.
+ * <p>
+ * Die Zellengröße wird dynamisch anhand der aktuellen Panelgröße berechnet.
  */
 class GamePanel extends JPanel {
 
@@ -615,9 +618,9 @@ class InfoPanel extends JPanel {
         statusLabel.setText("Enemy turn");
         break;
 
-        // default:
-        // statusLabel.setText("Game started");
-        // break;
+      // default:
+      // statusLabel.setText("Game started");
+      // break;
     }
 
     repaint();

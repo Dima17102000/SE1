@@ -7,6 +7,7 @@ import logic.StrategyNearestNeighbour;
 import logic.StrategyPlannedTour;
 import map.MapGeneratorBaseline;
 import map.MapGeneratorTetromino;
+import map.MapGeneratorTetrominoHeuristic;
 import map.IMapGenerator;
 import model.GameSettings;
 import model.MapGeneratorType;
@@ -47,9 +48,9 @@ public class Factory {
 
       case BASELINE -> new MapGeneratorBaseline();
 
-      case TETROMINO -> new MapGeneratorTetromino(false);
+      case TETROMINO -> new MapGeneratorTetromino();
 
-      case TETROMINO_HEURISTIC -> new MapGeneratorTetromino(true);
+      case TETROMINO_HEURISTIC -> new MapGeneratorTetrominoHeuristic();
     };
   }
 

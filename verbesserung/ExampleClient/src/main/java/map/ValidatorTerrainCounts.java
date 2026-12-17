@@ -21,6 +21,6 @@ public class ValidatorTerrainCounts implements IMapValidator {
             return t == terrain;
         }).count();
 
-        return count >= Math.ceil(terrains.size() * minPercentage);
+        return (double) count / terrains.size() >= minPercentage;
     }
 }

@@ -28,6 +28,10 @@ public class ValidatorTetromino implements IMapValidator {
                 return false;
             }
 
+            if (MapUtils.touchesTerrain(map, cluster, ETerrain.Mountain)) {
+                return false;
+            }
+
             TerrainPattern pattern = identifyPattern(cluster);
 
             if (pattern == null) {

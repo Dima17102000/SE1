@@ -20,7 +20,12 @@ public class MapUtils {
         RIGHT(1, 0),
         LEFT(-1, 0),
         DOWN(0, 1),
-        UP(0, -1);
+        UP(0, -1),
+
+        UP_LEFT(-1, -1),
+        UP_RIGHT(1, -1),
+        DOWN_LEFT(-1, 1),
+        DOWN_RIGHT(1, 1);
 
         private final int dx;
         private final int dy;
@@ -38,6 +43,11 @@ public class MapUtils {
             return dy;
         }
     }
+
+    public static final List<Direction> DIRECTIONS_4 = List.of(Direction.RIGHT, Direction.LEFT, Direction.DOWN,
+            Direction.UP);
+
+    public static final List<Direction> DIRECTIONS_8 = List.of(Direction.values());
 
     public static boolean isInsideMap(ETerrain[][] map, Point point) {
 
@@ -86,6 +96,23 @@ public class MapUtils {
         }
     }
 
+    public static boolean touchesTerrain(ETerrain[][] map, Set<Point> coordinates, ETerrain terrain) {
+        for (Point point : coordinates) {
+
+            for (Direction dir : DIRECTIONS_8) {
+
+                Point neighbor = new Point(point.x + dir.getDx(), point.y + dir.getDy());
+
+                if (isInsideMap(map, neighbor) && !coordinates.contains(neighbor)
+                        && map[neighbor.y][neighbor.x] == terrain) {
+
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private static Set<Point> findCluster_helper(ETerrain[][] map, Point start, boolean[][] visited,
             Predicate<ETerrain> condition) {
 
@@ -107,7 +134,7 @@ public class MapUtils {
 
             cluster.add(current);
 
-            for (Direction direction : Direction.values()) {
+            for (Direction direction : DIRECTIONS_4) {
                 Point neighbor = new Point(current.x + direction.getDx(), current.y + direction.getDy());
 
                 if (isInsideMap(map, neighbor) && !visited[neighbor.y][neighbor.x]

@@ -6,7 +6,7 @@ import java.util.Arrays;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import messagesbase.messagesfromclient.ETerrain;
 import messagesbase.messagesfromclient.PlayerHalfMap;
@@ -20,7 +20,7 @@ public class MapGeneratorTetrominoTest {
 
     @Test
     public void reproduceRejectedHalfMap() {
-        MapGeneratorTetromino generator = new MapGeneratorTetromino(false);
+        MapGeneratorTetromino generator = new MapGeneratorTetromino();
         RandomManager.setSeed(1797184577897L);
 
         PlayerHalfMap halfMap = generator.generate("Fake1");
