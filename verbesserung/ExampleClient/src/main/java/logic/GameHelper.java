@@ -30,14 +30,14 @@ public class GameHelper {
   private boolean lastHadTreasure = false;
   private String rememberGoldPosition = null;
 
-  private int myXmin;
-  private int myXmax;
-  private int myYmin;
-  private int myYmax;
-  private int enemyXmin;
-  private int enemyXmax;
-  private int enemyYmin;
-  private int enemyYmax;
+  protected int myXmin;
+  protected int myXmax;
+  protected int myYmin;
+  protected int myYmax;
+  protected int enemyXmin;
+  protected int enemyXmax;
+  protected int enemyYmin;
+  protected int enemyYmax;
   private boolean isInitialized = false;
 
   private List<Point> playerPosHistory = new ArrayList<>();

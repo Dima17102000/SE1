@@ -133,7 +133,8 @@ bootJar {
 
 
 application {
-    mainClass = 'main.Main'
+    // mainClass = 'main.Main'
+    mainClass = 'engine.GameSimulator'
     applicationDefaultJvmArgs = ['-ea']
 }
 
