@@ -38,7 +38,7 @@ public class GameHelper {
   protected int enemyXmax;
   protected int enemyYmin;
   protected int enemyYmax;
-  protected boolean isInitialized = false;
+  private boolean isInitialized = false;
 
   private List<Point> playerPosHistory = new ArrayList<>();
   private List<Point> enemyPosHistory = new ArrayList<>();
@@ -129,8 +129,9 @@ public class GameHelper {
     FullMap map = currentGameState.getMap();
     return map.getMapNodes().stream()
         .filter(
-            n -> n.getPlayerPositionState() == EPlayerPositionState.BothPlayerPosition
-                || n.getPlayerPositionState() == EPlayerPositionState.MyPlayerPosition)
+            n ->
+                n.getPlayerPositionState() == EPlayerPositionState.BothPlayerPosition
+                    || n.getPlayerPositionState() == EPlayerPositionState.MyPlayerPosition)
         .findFirst()
         .orElse(null);
   }
@@ -139,8 +140,9 @@ public class GameHelper {
     FullMap map = currentGameState.getMap();
     return map.getMapNodes().stream()
         .filter(
-            n -> n.getPlayerPositionState() == EPlayerPositionState.BothPlayerPosition
-                || n.getPlayerPositionState() == EPlayerPositionState.EnemyPlayerPosition)
+            n ->
+                n.getPlayerPositionState() == EPlayerPositionState.BothPlayerPosition
+                    || n.getPlayerPositionState() == EPlayerPositionState.EnemyPlayerPosition)
         .findFirst()
         .orElse(null);
   }
@@ -148,15 +150,14 @@ public class GameHelper {
   public Point getFirstTrueEnemyPosition() {
     for (int i = NUM_HIDDEN_ROUNDS + 1; i < enemyPosHistory.size(); i++) {
       Point p = enemyPosHistory.get(i);
-      if (p.equals(enemyPosHistory.get(i - 1)))
-        continue;
+      if (p.equals(enemyPosHistory.get(i - 1))) continue;
 
       ETerrain t = getTerrain(p.x, p.y);
 
-      if (t != ETerrain.Grass && t != ETerrain.Mountain)
-        continue;
+      if (t != ETerrain.Grass && t != ETerrain.Mountain) continue;
 
-      boolean firstMove = (t == ETerrain.Grass && i % 2 == 0) || (t == ETerrain.Mountain && i % 2 != 0);
+      boolean firstMove =
+          (t == ETerrain.Grass && i % 2 == 0) || (t == ETerrain.Mountain && i % 2 != 0);
 
       return enemyPosHistory.get(firstMove ? NUM_HIDDEN_ROUNDS : NUM_HIDDEN_ROUNDS - 1);
     }
@@ -244,14 +245,14 @@ public class GameHelper {
         if (node.getTerrain() == ETerrain.Mountain) {
 
           int[][] dirs = {
-              { 1, 0 },
-              { -1, 0 },
-              { 0, 1 },
-              { 0, -1 },
-              { 1, 1 },
-              { -1, 1 },
-              { -1, -1 },
-              { 1, -1 }
+            {1, 0},
+            {-1, 0},
+            {0, 1},
+            {0, -1},
+            {1, 1},
+            {-1, 1},
+            {-1, -1},
+            {1, -1}
           };
 
           for (int[] dir : dirs) {
@@ -288,8 +289,7 @@ public class GameHelper {
   }
 
   private void initialize() {
-    if (isInitialized)
-      return;
+    if (isInitialized) return;
 
     if (!DEBUG) {
       checkAllNodesAreReachable();
@@ -305,9 +305,10 @@ public class GameHelper {
      * Returns True if all Goals are reachable, returns False otherwise
      */
 
-    Set<FullMapNode> nodesLeft = getMap().getMapNodes().stream()
-        .filter(n -> n.getTerrain() != ETerrain.Water)
-        .collect(Collectors.toSet());
+    Set<FullMapNode> nodesLeft =
+        getMap().getMapNodes().stream()
+            .filter(n -> n.getTerrain() != ETerrain.Water)
+            .collect(Collectors.toSet());
     Set<FullMapNode> visited = new HashSet<>();
     Queue<FullMapNode> queue = new LinkedList<>();
 
@@ -427,12 +428,10 @@ public class GameHelper {
   /**
    * Calculates the movement cost between two directly adjacent nodes.
    *
-   * <p>
-   * The transition cost is the sum of terrain costs of both nodes: Grass = 1,
-   * Mountain = 2.
+   * <p>The transition cost is the sum of terrain costs of both nodes: Grass = 1, Mountain = 2.
    *
    * @param from the source node
-   * @param to   the directly adjacent target node
+   * @param to the directly adjacent target node
    * @return the movement cost between the two nodes
    */
   private int terrainTransitionCost(ETerrain from, ETerrain to) {

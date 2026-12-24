@@ -202,38 +202,40 @@ def calculate_gold_time(
     return mean(pickup_times.values())
 
 def parse_game(text):
+    if "AssertionError" in text or "Exception" in text:
+        raise ValueError("Simulation failed")
+
+    treasure, separator, castle = text.partition(
+        "=== CASTLE SEARCH ==="
+    )
+
+    if not separator or "=== TREASURE SEARCH ===" not in treasure:
+        raise ValueError("Missing experiment section")
+
+    score = re.search(
+        r"^FINE: Best tour score: (.+)$",
+        treasure,
+        re.MULTILINE
+    )
+
+    if score is None:
+        raise ValueError("Missing initial tour score")
+
+    pickup = int(extract_field(castle, "Red Gold Pickup Time"))
+    capture = int(extract_field(castle, "Castle Capture Time"))
+    T_castle = int(extract_field(castle, "T_castle"))
+
+    if T_castle <= 0 or T_castle != capture - pickup:
+        raise ValueError("Incorrect castle search time")
 
     return {
-        "status": extract_field(text, "Status"),
-
-        "green_score": float(
-            extract_field(text, "Green Initial Tour Score")
-        ),
-
-        "red_score": float(
-            extract_field(text, "Red Initial Tour Score")
-        ),
-
+        "green_score": float(score.group(1)),
         "green_finished_time": int(
-            extract_field(text, "Green Finished Time")
+            extract_field(treasure, "Green Finished Time")
         ),
-
-        "red_gold_time": int(
-            extract_field(text, "Red Gold Pickup Time")
-        ),
-
-        "castle_start": int(
-            extract_field(text, "Castle Search Start Time")
-        ),
-
-        "castle_capture": int(
-            extract_field(text, "Castle Capture Time")
-        ),
-
-        "T_castle": int(
-            extract_field(text, "T_castle")
-        )
+        "T_castle": T_castle
     }
+
 
 def analyze_correlations(rows):
 
@@ -430,19 +432,9 @@ def main():
     source = resolve_logs_dir(args.logs_dir)
 
     rows = []
-    incomplete_games = []
-    
+
+
     for name, text in read_logs(source):
-
-        status = extract_field(text, "Status")
-
-        if status == "INCOMPLETE":
-            incomplete_games.append(name)
-            print(f"{name}: INCOMPLETE")
-            continue
-
-        if status != "OK":
-            raise ValueError(f"{name}: Unknown status {status}")
 
         result = parse_game(text)
         history = parse_history(text)
@@ -476,7 +468,6 @@ def main():
         rows.append({
             "file": name,
             "green_score": result["green_score"],
-            "red_score": result["red_score"],
             "T_gold": T_gold,
             "T_castle": T_castle,
             "Q": Q
@@ -490,9 +481,8 @@ def main():
             "Q:", round(Q, 2)
         )
 
-    print("\nTotal games:", len(rows) + len(incomplete_games))
+    print("\nTotal games:", len(rows))
     print("Processed games:", len(rows))
-    print("Incomplete games:", len(incomplete_games))
 
     if not rows:
         print("No completed games available")

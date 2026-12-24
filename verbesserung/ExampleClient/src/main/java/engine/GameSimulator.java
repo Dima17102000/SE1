@@ -26,7 +26,6 @@ import messagesbase.messagesfromclient.ETerrain;
 import messagesbase.messagesfromserver.FullMap;
 import messagesbase.messagesfromserver.FullMapNode;
 import messagesbase.messagesfromserver.ETreasureState;
-import messagesbase.messagesfromserver.EFortState;
 
 /*
 TODO:
@@ -101,14 +100,12 @@ public class GameSimulator {
     // Logger.getLogger(strategy_2.getClass().getName()).setLevel(Level.OFF);
     Logger.getLogger(StrategyPlannedTour.class.getName()).setLevel(Level.WARNING);
     // IMapGenerator mapGenerator_1 = new MapGeneratorBaseline();
-    // IMapGenerator mapGenerator_1 = new MapGeneratorTetromino();
-    IMapGenerator mapGenerator_1 = new MapGeneratorTetrominoHeuristic();
+    IMapGenerator mapGenerator_1 = new MapGeneratorTetromino();
     PlayerHalfMap halfMapData_1 = mapGenerator_1.generate(playerId_1);
     engine.registerPlayer(playerId_1, halfMapData_1);
 
     // IMapGenerator mapGenerator_2 = new MapGeneratorBaseline();
-    // IMapGenerator mapGenerator_2 = new MapGeneratorTetrominoHeuristic();
-    IMapGenerator mapGenerator_2 = new MapGeneratorTetromino();
+    IMapGenerator mapGenerator_2 = new MapGeneratorTetrominoHeuristic();
     PlayerHalfMap halfMapData_2 = mapGenerator_2.generate(playerId_2);
     engine.registerPlayer(playerId_2, halfMapData_2);
 
@@ -162,9 +159,6 @@ public class GameSimulator {
       }
     }
 
-    helper_1.update(engine.getState(playerId_1));
-    view.render(helper_1);
-
     if (engine.playerHasWon(playerId_1)) {
       LOGGER.info("Player 1 WON!");
       // view.printGameResult(true);
@@ -175,15 +169,6 @@ public class GameSimulator {
     } else {
       LOGGER.warning("Winner is NULL.");
     }
-  }
-
-  public static void collectData() {
-
-    StringBuilder log = new StringBuilder();
-
-    simulateExperiment(log);
-
-    LOGGER.info(log.toString());
   }
 
   private static void setupLogging() {
@@ -297,242 +282,111 @@ public class GameSimulator {
     }
   }
 
-  private static void simulateExperiment(StringBuilder log) {
-
-    FakeEngine engine = new FakeEngine();
-
+  public static void collectData() {
     String playerId_1 = "player_1";
     String playerId_2 = "player_2";
 
-    StrategyPlannedTour strategy_1 = new StrategyPlannedTour();
-    StrategyPlannedTour strategy_2 = new StrategyPlannedTour();
+    IMapGenerator generator = new MapGeneratorTetromino();
+    PlayerHalfMap halfMapData_1 = generator.generate(playerId_1);
+    PlayerHalfMap halfMapData_2 = generator.generate(playerId_2);
 
-    IStrategy afk_1 = new StrategyAFK();
-    IStrategy afk_2 = new StrategyAFK();
+    ConsoleView view = new ConsoleView();
 
-    IMapGenerator mapGenerator_1 = new MapGeneratorTetromino();
+    LOGGER.info("Green HalfMap: " + halfMapData_1.getMapNodes());
+    LOGGER.info("Red HalfMap: " + halfMapData_2.getMapNodes());
 
-    IMapGenerator mapGenerator_2 = new MapGeneratorTetromino();
+    // Game 1: treasure search
+    LOGGER.info("=== TREASURE SEARCH ===");
 
-    PlayerHalfMap halfMapData_1 = mapGenerator_1.generate(playerId_1);
-
-    PlayerHalfMap halfMapData_2 = mapGenerator_2.generate(playerId_2);
-
+    FakeEngine engine = new FakeEngine();
     engine.registerPlayer(playerId_1, halfMapData_1);
     engine.registerPlayer(playerId_2, halfMapData_2);
 
-    GameHelperNoTreasure helper_1 = new GameHelperNoTreasure(
-        new UniquePlayerIdentifier(playerId_1));
+    GameHelperNoTreasure helper_1 =
+        new GameHelperNoTreasure(new UniquePlayerIdentifier(playerId_1));
+    GameHelper helper_2 =
+        new GameHelper(new UniquePlayerIdentifier(playerId_2));
 
-    GameHelper helper_2 = new GameHelper(
-        new UniquePlayerIdentifier(playerId_2)) {
+    IStrategy strategy_1 = new StrategyPlannedTour();
+    IStrategy strategy_2 = new StrategyAFK();
 
-      private boolean forceReplanning = true;
+    int turnCount;
+    for (turnCount = 0; turnCount < 1000; turnCount++) {
+      helper_1.update(GameHelperNoTreasure.clearTreasure(engine.getState(playerId_1)));
+      view.render(helper_1);
 
-      @Override
-      public boolean playerRecentlyMoved() {
-
-        if (hasTreasure() && forceReplanning) {
-
-          forceReplanning = false;
-          return true;
-        }
-
-        return super.playerRecentlyMoved();
+      if (helper_1.hasObservedAllGrass()) {
+        break;
       }
-    };
 
-    boolean greenFinished = false;
+      engine.applyMove(strategy_1.calculateNextMove(helper_1));
+      assert !engine.isFinished();
+
+      helper_2.update(engine.getState(playerId_2));
+      engine.applyMove(strategy_2.calculateNextMove(helper_2));
+      assert !engine.isFinished();
+    }
+
+    if (!helper_1.hasObservedAllGrass()) {
+      throw new IllegalStateException("Treasure exploration did not finish");
+    }
+
+    LOGGER.info("Green Finished Time: " + turnCount);
+    LOGGER.info("FullMap: " + helper_1.getMap().getMapNodes());
+    LOGGER.info("Coordinates: " + helper_1.getCoordinates());
+    LOGGER.info("Green PlayerPosHistory: " + helper_1.getPlayerPosHistory());
+    LOGGER.info("Green Normalized Tour: " + helper_1.getNormalizedTour());
+
+    // Game 2: enemy castle search
+    LOGGER.info("=== CASTLE SEARCH ===");
+
+    engine = new FakeEngine();
+    engine.registerPlayer(playerId_1, halfMapData_1);
+    engine.registerPlayer(playerId_2, halfMapData_2);
+
+    helper_1 = new GameHelperNoTreasure(new UniquePlayerIdentifier(playerId_1));
+    helper_2 = new GameHelper(new UniquePlayerIdentifier(playerId_2));
+
+    strategy_1 = new StrategyPlannedTour();
+    strategy_2 = new StrategyPlannedTour();
 
     Integer redGoldPickupTime = null;
-    Integer castleSearchStartTime = null;
-    Integer castleCaptureTime = null;
 
-    List<Point> greenHistory = new ArrayList<>();
+    for (turnCount = 0; turnCount < 1000; turnCount++) {
+      helper_1.update(GameHelperNoTreasure.clearTreasure(engine.getState(playerId_1)));
 
-    Integer greenFinishedTime = null;
-
-    int turnCount = 0;
-
-    boolean redCastleSearchStarted = false;
-
-    final int MAX_TURNS = 1000;
-    ConsoleView view = new ConsoleView();
-
-    for (turnCount = 0; turnCount < MAX_TURNS; turnCount++) {
-
-      // GREEN PLAYER
-
-      GameState state_1 = engine.getState(playerId_1);
-
-      state_1 = GameHelperNoTreasure.clearTreasure(state_1);
-
-      helper_1.update(state_1);
-
-      if (turnCount == 0) {
-        view.render(helper_1);
+      if (helper_1.hasObservedAllGrass() && !(strategy_1 instanceof StrategyAFK)) {
+        strategy_1 = new StrategyAFK();
       }
 
-      if (!greenFinished && helper_1.hasObservedAllGrass()) {
+      engine.applyMove(strategy_1.calculateNextMove(helper_1));
+      assert !engine.isFinished();
 
-        greenFinished = true;
-        greenFinishedTime = turnCount;
+      helper_2.update(engine.getState(playerId_2));
+      view.render(helper_2);
 
-        greenHistory = new ArrayList<>(
-            helper_1.getPlayerPosHistory());
-      }
-
-      PlayerMove move_1;
-
-      if (!greenFinished) {
-
-        move_1 = strategy_1.calculateNextMove(helper_1);
-
-      } else {
-
-        move_1 = afk_1.calculateNextMove(helper_1);
-      }
-
-      engine.applyMove(move_1);
-
-      if (engine.isFinished()) {
-        break;
-      }
-
-      // RED PLAYER
-
-      GameState state_2 = engine.getState(playerId_2);
-
-      helper_2.update(state_2);
-
-      if (helper_2.hasTreasure()
-          && redGoldPickupTime == null) {
-
+      if (helper_2.hasTreasure() && redGoldPickupTime == null) {
         redGoldPickupTime = turnCount;
+        LOGGER.info("Red Gold Pickup Time: " + redGoldPickupTime);
       }
 
-      PlayerMove move_2;
-
-      if (redGoldPickupTime == null) {
-
-        // Normal gold search
-
-        move_2 = strategy_2.calculateNextMove(helper_2);
-
-      } else if (!greenFinished
-          || helper_2.getFirstTrueEnemyPosition() == null) {
-
-        // Wait until green finishes exploration
-        // and the enemy position becomes known
-
-        move_2 = afk_2.calculateNextMove(helper_2);
-
-      } else {
-
-        // Castle search
-
-        if (!redCastleSearchStarted) {
-
-          engine.clearMoveBuffer(playerId_2);
-          redCastleSearchStarted = true;
-          castleSearchStartTime = turnCount;
-        }
-
-        move_2 = strategy_2.calculateNextMove(helper_2);
-      }
-
-      engine.applyMove(move_2);
+      engine.applyMove(strategy_2.calculateNextMove(helper_2));
 
       if (engine.isFinished()) {
-
-        helper_2.update(engine.getState(playerId_2));
-
-        FullMapNode redPosition = helper_2.getMyPosition();
-
-        if (engine.playerHasWon(playerId_2)
-            && redCastleSearchStarted
-            && helper_2.hasTreasure()
-            && redPosition != null
-            && redPosition.getFortState() == EFortState.EnemyFortPresent) {
-
-          castleCaptureTime = turnCount + 1;
-        }
-
         break;
       }
     }
-    log.append("Final Turn: ")
-        .append(turnCount).append('\n');
 
-    log.append("Engine Finished: ")
-        .append(engine.isFinished()).append('\n');
-
-    log.append("Green Won: ")
-        .append(engine.isFinished()
-            ? engine.playerHasWon(playerId_1)
-            : null)
-        .append('\n');
-
-    log.append("Red Won: ")
-        .append(engine.isFinished()
-            ? engine.playerHasWon(playerId_2)
-            : null)
-        .append('\n');
-    log.append("Green Initial Tour Score: ")
-        .append(strategy_1.getInitialTourScore())
-        .append('\n');
-
-    log.append("Red Initial Tour Score: ")
-        .append(strategy_2.getInitialTourScore())
-        .append('\n');
-
-    log.append("Green HalfMap: ")
-        .append(halfMapData_1.getMapNodes()).append('\n');
-
-    log.append("Red HalfMap: ")
-        .append(halfMapData_2.getMapNodes()).append('\n');
-
-    log.append("Green Finished: ")
-        .append(greenFinished).append('\n');
-
-    log.append("Green Finished Time: ")
-        .append(greenFinishedTime).append('\n');
-
-    log.append("Red Gold Pickup Time: ")
-        .append(redGoldPickupTime).append('\n');
-
-    log.append("Castle Search Start Time: ")
-        .append(castleSearchStartTime).append('\n');
-
-    log.append("Castle Capture Time: ")
-        .append(castleCaptureTime).append('\n');
-
-    log.append("FullMap: ")
-        .append(helper_1.getMap().getMapNodes()).append('\n');
-
-    log.append("Coordinates: ")
-        .append(helper_1.getCoordinates()).append('\n');
-
-    log.append("Green PlayerPosHistory: ")
-        .append(greenHistory).append('\n');
-
-    log.append("Green Normalized Tour: ")
-        .append(helper_1.getNormalizedTour())
-        .append('\n');
-
-    if (castleCaptureTime != null
-        && castleSearchStartTime != null) {
-
-      int T_castle = castleCaptureTime - castleSearchStartTime;
-
-      log.append("T_castle: ")
-          .append(T_castle).append('\n');
+    if (!engine.isFinished() || !engine.playerHasWon(playerId_2)
+        || redGoldPickupTime == null) {
+      throw new IllegalStateException("Castle search did not finish correctly");
     }
 
-    log.append("Status: ")
-        .append(greenFinished && castleCaptureTime != null
-            ? "OK"
-            : "INCOMPLETE")
-        .append('\n');
+    helper_2.update(engine.getState(playerId_2));
+    view.render(helper_2);
+
+    int castleCaptureTime = turnCount + 1;
+    LOGGER.info("Castle Capture Time: " + castleCaptureTime);
+    LOGGER.info("T_castle: " + (castleCaptureTime - redGoldPickupTime));
   }
 }
