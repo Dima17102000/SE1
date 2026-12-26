@@ -23,7 +23,8 @@ gradle-app.setting
 .classpath
 .project
 .vscode
-
+.idea/
+*.iml
 # Log files
 logs
 logs*
